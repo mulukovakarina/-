@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="heading"><div><h1>Математические задачи</h1><p>Выберите задачу, введите значения и получите результат.</p></div><a class="button light" href="{% url 'history' %}">История вычислений</a></section>
+<div class="layout">
+    <section class="panel">
+        <h2>Выбор задачи</h2>
+        <form method="post" id="calcForm">
+            {% csrf_token %}
+            <label>Тип задачи</label>
+            <select name="task_type" id="task_type" onchange="showTask()">
+                <option value="quadratic" {% if form_data.task_type != 'geometry' %}selected{% endif %}>Квадратное уравнение</option>
+                <option value="geometry" {% if form_data.task_type == 'geometry' %}selected{% endif %}>Геометрия</option>
+            </select>
+
+            <div id="quadraticFields">
+                <label>Коэффициент a</label><input type="number" step="any" name="a" placeholder="Например, 1" value="{{ form_data.a|default:'' }}">
+                <small>a не должен быть равен нулю.</small>
+                <label>Коэффициент b</label><input type="number" step="any" name="b" placeholder="Например, -5" value="{{ form_data.b|default:'' }}">
+                <label>Коэффициент c</label><input type="number" step="any" name="c" placeholder="Например, 6" value="{{ form_data.c|default:'' }}">
+            </div>
+
+            <div id="geometryFields">
+                <label>Фигура</label>
+                <select name="figure" id="figure" onchange="showFigure()">
+                    <option value="circle" {% if form_data.figure == 'circle' or not form_data.figure %}selected{% endif %}>Круг</option>
+                    <option value="rectangle" {% if form_data.figure == 'rectangle' %}selected{% endif %}>Прямоугольник</option>
+                    <option value="triangle" {% if form_data.figure == 'triangle' %}selected{% endif %}>Треугольник</option>
+                </select>
+                <div id="circleFields"><label>Радиус</label><input type="number" step="any" min="0" name="radius" placeholder="Например, 5" value="{{ form_data.radius|default:'' }}"></div>
+                <div id="rectangleFields"><label>Ширина</label><input type="number" step="any" min="0" name="width" placeholder="Например, 4" value="{{ form_data.width|default:'' }}"><label>Высота</label><input type="number" step="any" min="0" name="height" placeholder="Например, 6" value="{{ form_data.height|default:'' }}"></div>
+                <div id="triangleFields"><label>Сторона a</label><input type="number" step="any" min="0" name="side_a" value="{{ form_data.side_a|default:'' }}"><label>Сторона b</label><input type="number" step="any" min="0" name="side_b" value="{{ form_data.side_b|default:'' }}"><label>Сторона c</label><input type="number" step="any" min="0" name="side_c" value="{{ form_data.side_c|default:'' }}"></div>
+            </div>
+            <button class="button" type="submit">Вычислить</button>
+        </form>
+    </section>
+
+    <section class="panel result-panel">
+        <h2>Результат</h2>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+        {% if result %}<pre class="result">{{ result }}</pre>{% if graph.figure %}<div class="drawing">
+            {% if graph.figure == 'circle' %}<svg viewBox="0 0 300 200"><circle cx="150" cy="100" r="72" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/><line x1="150" y1="100" x2="222" y2="100" stroke="#1d4ed8" stroke-width="2"/><text x="175" y="90">R = {{ graph.radius }}</text></svg>
+            {% elif graph.figure == 'rectangle' %}<svg viewBox="0 0 300 200"><rect x="55" y="35" width="190" height="125" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/><text x="135" y="180">{{ graph.width }}</text><text x="250" y="100">{{ graph.height }}</text></svg>
+            {% else %}<svg viewBox="0 0 300 200"><polygon points="150,20 45,165 255,165" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/><text x="135" y="190">a={{ graph.a }}, b={{ graph.b }}, c={{ graph.c }}</text></svg>{% endif %}
+        </div>{% elif graph.labels %}<canvas id="parabolaChart"></canvas>{% endif %}{% endif %}
+        {% if opened %}<p class="success">Сохранённый расчёт открыт.</p>{% endif %}
+        {% if not result and not error %}<p class="muted">Здесь появится ответ после вычисления.</p>{% endif %}
+    </section>
+</div>
+<section class="help"><b>Как это работает?</b><ol><li>Выберите тип задачи.</li><li>Введите числа в поля формы.</li><li>Нажмите «Вычислить».</li><li>Посмотрите результат и график. Расчёт автоматически сохранится в истории.</li></ol></section>
+
+{% endblock %}
+{% block scripts %}
+<script>
+function showTask(){let geometry=document.getElementById('task_type').value==='geometry';document.getElementById('geometryFields').style.display=geometry?'block':'none';document.getElementById('quadraticFields').style.display=geometry?'none':'block';}
+function showFigure(){let f=document.getElementById('figure').value;document.getElementById('circleFields').style.display=f==='circle'?'block':'none';document.getElementById('rectangleFields').style.display=f==='rectangle'?'block':'none';document.getElementById('triangleFields').style.display=f==='triangle'?'block':'none';}
+showTask();showFigure();
+{% if graph.labels %}
+new Chart(document.getElementById('parabolaChart'),{type:'line',data:{labels:{{ graph.labels|safe }},datasets:[{label:'Парабола',data:{{ graph.values|safe }},borderColor:'#2563eb',borderWidth:2,pointRadius:0,tension:0},{label:'Корни',data:{{ graph.root_values|safe }},borderColor:'#dc2626',backgroundColor:'#dc2626',pointRadius:6,showLine:false},{label:'Вершина',data:{{ graph.vertex_values|safe }},borderColor:'#16a34a',backgroundColor:'#16a34a',pointRadius:7,showLine:false}]},options:{responsive:true,scales:{x:{title:{display:true,text:'x'}},y:{title:{display:true,text:'y'}}}}});
+{% endif %}
+</script>
+{% endblock %}

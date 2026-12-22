@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="heading"><div><h1>История вычислений</h1><p>Все сохранённые расчёты.</p></div><a class="button" href="/">Новый расчёт</a></section>
+<section class="panel">{% if calculations %}<div class="table-wrap"><table><thead><tr><th>Дата и время</th><th>Тип задачи</th><th>Входные данные</th><th>Действия</th></tr></thead><tbody>{% for item in calculations %}<tr><td>{{ item.created_at|date:'d.m.Y H:i' }}</td><td>{{ item.title }}</td><td>{{ item.input_data|truncatechars:70 }}</td><td><a href="{% url 'open_calculation' item.id %}">Открыть</a> · <a class="delete" href="{% url 'delete_calculation' item.id %}" onclick="return confirm('Удалить запись?')">Удалить</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">История пока пустая.</p>{% endif %}</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathCalc Web</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<header class="topbar"><a href="/">∑ MathCalc Web</a><nav><a href="/">Калькулятор</a><a href="/history/">История вычислений</a></nav></header>
+<main class="container">{% block content %}{% endblock %}</main>
+<footer>MathCalc Web · Математические вычисления</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>
